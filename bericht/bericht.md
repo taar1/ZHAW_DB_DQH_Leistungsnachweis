@@ -544,12 +544,7 @@ Siehe `INSTALL.pdf`. Die Kurzfassung steht am Anfang des Berichts (Schnellstart)
 
 Wir haben den KI-Assistenten Claude (Anthropic) zur Unterstützung eingesetzt für:
 
-- das SQL-Schema der operativen Datenbank (`sql/01_create_schema.sql`),
-- die Testdaten (Datengenerator `scripts/generate_data.py` und die erzeugten INSERT-Skripte),
-- die ETL-Notebooks und die Dashboard-Sichten (`databricks/`),
-- die Diagramme aus den Mermaid-Quellen sowie Entwürfe für Textteile des Berichts.
-
-Das Dashboard haben wir mit Databricks Genie erzeugt und danach von Hand angepasst.
-
-Szenario, Entitäten, Fragestellungen und Umfang haben wir vorgegeben. Alle Skripte und Notebooks haben wir in Databricks ausgeführt und die Resultate mit den Prüf- und Kontrollabfragen sowie im Dashboard geprüft. Fachliche Korrekturen haben wir selbst eingebracht, z.B. dass normale Briefe keine Sendungsnummer haben.
+- Das SQL-Schema der operativen Datenbank (`sql/01_create_schema.sql`)
+- Die Testdaten (Datengenerator `scripts/generate_data.py` und die erzeugten INSERT-Skripte)
+- Die ETL-Notebooks und die Dashboard-Sichten (`databricks/`)
 
