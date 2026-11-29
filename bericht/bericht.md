@@ -13,12 +13,13 @@
 
 So lassen sich die Ergebnisse beim Lesen direkt in Databricks anschauen:
 
-1. **Notebooks importieren:** Abgabedatei `post_leistungsnachweis.dbc` importieren: Workspace → eigener Ordner → ⋮ → Import.
+1. **Notebooks importieren:** Abgabedatei `Leistungsnachweis_DB_DWH_Erbsland_Liechti.dbc` importieren: Workspace → eigener Ordner → ⋮ → Import. Es entsteht der Ordner `post_leistungsnachweis`.
 2. **Operative Datenbank aufsetzen:** Notebook `sql/00_setup_alles` öffnen, Compute *Serverless*, Run all. Legt das Schema `post_oltp` an und füllt es (Kapitel 3–4).
 3. **Datawarehouse laden:** Notebook `databricks/00_etl_alles` → Run all. Legt `post_dwh_bronze`, `post_dwh_silver` und `post_dwh_gold` an, inkl. der Sichten für das Dashboard (Kapitel 6–9).
-4. **Anschauen:** Im Catalog unter `workspace` die vier Schemas öffnen, im SQL Editor z.B. `SELECT * FROM workspace.post_dwh_silver.dq_protokoll;`
+4. **Dashboard importieren:** Dashboards → Create dashboard ▾ → Import dashboard from file → `Schweizer_Post_Sendungen_2026.lvdash.json` (Kapitel 9).
+5. **Anschauen:** Im Catalog unter `workspace` die vier Schemas öffnen, im SQL Editor z.B. `SELECT * FROM workspace.post_dwh_silver.dq_protokoll;`
 
-Beide Notebooks laufen je 1–2 Minuten und können beliebig oft ausgeführt werden. Details und Kontrollwerte stehen in [`INSTALL.md`](../INSTALL.md).
+Beide Notebooks können beliebig oft ausgeführt werden. Details und Kontrollwerte stehen in der Installationsanleitung `INSTALL.pdf`.
 
 ---
 
@@ -32,7 +33,7 @@ Beide Notebooks laufen je 1–2 Minuten und können beliebig oft ausgeführt wer
 6. [Multidimensionales Datenmodell](#6-multidimensionales-datenmodell) (Aufgabe 6)
 7. [Datawarehouse in der Medaillon-Architektur](#7-datawarehouse-in-der-medaillon-architektur) (Aufgabe 7)
 8. [Datenqualitätsprüfungen im ETL-Prozess](#8-datenqualitätsprüfungen-im-etl-prozess) (Aufgabe 8)
-9. [Auswertungsdashboard](#9-auswertungsdashboard) (Aufgabe 9)
+9. [Auswertungs-Dashboard](#9-auswertungs-dashboard) (Aufgabe 9)
 10. [Anhang](#10-anhang)
 
 ---
@@ -312,7 +313,7 @@ Die Skripte ersetzen den laufenden Betrieb, in der Praxis würden die Daten im P
 Der Generator verwendet einen festen Zufalls-Seed, die Daten sind also bei jedem Lauf gleich. Damit die Auswertungen realistisch aussehen, bildet er typische Muster nach:
 
 - Kunden haben einen bevorzugten Kanal. Geschäftskunden bestellen vor allem digital, Privatkunden häufiger in der Filiale.
-- **Saisonalität:** Spitzen im November (Black Friday) und Dezember, wenig Aufträge an Sonn- und Feiertagen. Briefe machen über den ganzen Zeitraum rund 40 % der Sendungen aus.
+- **Saisonalität:** mehr Aufträge im Herbst (Black Friday im November) mit der Spitze im Dezember, wenig Aufträge an Sonn- und Feiertagen. Briefe machen über den ganzen Zeitraum rund 40 % der Sendungen aus.
 - Das Produkt passt zur Zone des Empfängers, das Gewicht zur Gewichtsklasse.
 - Das Soll-Zustelldatum ergibt sich aus der Laufzeit des Produkts. Rund 6–7 % der Pakete sind verspätet, vor Weihnachten mehr. Dazu kommen wenige Retouren und verlorene Pakete.
 - **Trackingnummern** gibt es nur für Pakete, im Aufbau der Post, z.B. `99.60.123456.12345678` (Inland) oder `CP100001335CH` (international).
@@ -423,7 +424,7 @@ Die Faktentabelle `fact_sendung` enthält die Kennzahlen und die Schlüssel auf 
 **Entscheide**
 
 - Schlüssel: Die Dimensionen übernehmen die IDs aus der operativen DB (`kunde_id`, `produkt_id` …), das Datum hat den Schlüssel `YYYYMMDD`. Da wir keine Historie führen (SCD Typ 1: Änderungen überschreiben den alten Wert), braucht es keine zusätzlichen Schlüssel.
-- `tracking_nr` und `status` stehen direkt in der Faktentabelle (*degenerierte Dimensionen*). Für zwei Spalten lohnt sich keine eigene Dimension. Bei Briefen sind beide leer.
+- `tracking_nr` und `status` stehen direkt in der Faktentabelle. Für zwei Spalten lohnt sich keine eigene Dimension. Bei Briefen sind beide leer.
 - Unbekannte Werte: Sendungen ohne gültigen Empfänger (Datenfehler, siehe Kapitel 8) bekommen das Zielland `XX – Unbekannt`, damit ihr Umsatz nicht verloren geht.
 
 ---
@@ -527,15 +528,17 @@ Im Inland kommen 94–96 % der Pakete pünktlich an, in Europa 82–86 % und in 
 | Datei / Ordner | Inhalt |
 |---|---|
 | `bericht.pdf` | Dieser Bericht |
-| `post_leistungsnachweis.dbc` | Databricks-Export: SQL-Notebooks (`sql/`) und ETL-Notebooks (`databricks/`) |
-| `INSTALL.md` | Installationsanleitung |
-| `docs/diagramme/*.mmd` | Mermaid-Quellen der Diagramme (Bilder in `bericht/bilder/`) |
-| `sql/02_…` bis `sql/04_…` | Beispieldaten als INSERT-Skripte (generiert) |
+| `INSTALL.pdf` | Installationsanleitung |
+| `Leistungsnachweis_DB_DWH_Erbsland_Liechti.dbc` | Databricks-Export: SQL-Notebooks (`sql/`) und ETL-Notebooks (`databricks/`) |
+| `Schweizer_Post_Sendungen_2026.lvdash.json` | Export des Dashboards (Kapitel 9) |
+| `sql/` | Schema, Beispieldaten (INSERT-Skripte, generiert) und Prüfabfragen als SQL-Dateien |
+| `databricks/` | ETL-Notebooks und Dashboard-Sichten als SQL-Dateien |
+| `docs/diagramme/*.mmd` | Mermaid-Quellen der Diagramme |
 | `scripts/generate_data.py` | Datengenerator |
 
 ### 10.2 Installationsanleitung
 
-Siehe [`INSTALL.md`](../INSTALL.md). Die Kurzfassung steht am Anfang des Berichts (Schnellstart).
+Siehe `INSTALL.pdf`. Die Kurzfassung steht am Anfang des Berichts (Schnellstart).
 
 ### 10.3 Verwendung von KI-Werkzeugen
 
@@ -546,44 +549,7 @@ Wir haben den KI-Assistenten Claude (Anthropic) zur Unterstützung eingesetzt f�
 - die ETL-Notebooks und die Dashboard-Sichten (`databricks/`),
 - die Diagramme aus den Mermaid-Quellen sowie Entwürfe für Textteile des Berichts.
 
-Das Dashboard haben wir mit Databricks Genie aus einer Beschreibung erzeugt und danach von Hand angepasst (z.B. ein falsch eingestelltes Liniendiagramm korrigiert).
+Das Dashboard haben wir mit Databricks Genie erzeugt und danach von Hand angepasst.
 
-Szenario, Entitäten, Fragestellungen und Umfang haben wir vorgegeben. Die Resultate haben wir geprüft: Wir haben alle Skripte und Notebooks in Databricks ausgeführt, die Daten mit den Prüfabfragen (`sql/05_pruefabfragen.sql`) und den Kontrollabfragen der ETL-Notebooks kontrolliert und die Zahlen im Dashboard damit verglichen. Fachliche Korrekturen haben wir selbst eingebracht, z.B. dass normale Briefe keine Sendungsnummer haben.
+Szenario, Entitäten, Fragestellungen und Umfang haben wir vorgegeben. Alle Skripte und Notebooks haben wir in Databricks ausgeführt und die Resultate mit den Prüf- und Kontrollabfragen sowie im Dashboard geprüft. Fachliche Korrekturen haben wir selbst eingebracht, z.B. dass normale Briefe keine Sendungsnummer haben.
 
----
-
-> **TODO – Checkliste für die Abgabe (wird nicht ins PDF übernommen)**
->
-> Abgabe: **Mo 30.11.2026, 23:00** als ZIP über Moodle.
->
-> **1. Exporte aus Databricks**
->
-> - [ ] Im Git-Ordner **Pull** machen (neuester Stand).
-> - [ ] Git-Ordner exportieren: **⋮ → Export → DBC Archive**, umbenennen in `post_leistungsnachweis.dbc`.
-> - [ ] `.dbc` testen: in einen neuen Ordner importieren, `sql/00_setup_alles` und `databricks/00_etl_alles` ausführen.
-> - [ ] Dashboard exportieren: **Dashboards → Dashboard → ⋮ → Export** als `.lvdash.json`.
-> - [ ] Dashboard-Export testen: **Dashboards → Create dashboard → Import**, Kennzahlen vergleichen (12'134 Sendungen, 153'541.10 CHF, 93.4 % Pünktlichkeit).
-> - [ ] Beide Dateien ins Repo legen (z.B. Ordner `abgabe/`).
->
-> **2. Bericht fertigstellen**
->
-> - [ ] Schnellstart: Schritt «Dashboard importieren» (`.lvdash.json`) ergänzen.
-> - [ ] Anhang 10.1: Dashboard-Datei und die Ordner `sql/` und `databricks/` in die Dateiliste aufnehmen.
-> - [ ] `INSTALL.md` Kapitel 7: Dashboard-Import statt manuellem Zusammenklicken beschreiben.
-> - [ ] Bericht von beiden Teammitgliedern komplett gegenlesen.
-> - [ ] PDF neu erzeugen (`cd scripts/pdf` → `npm run pdf`) und prüfen: mindestens 10 Seiten, Bilder lesbar, keine unschönen Seitenumbrüche, keine TODOs.
->
-> **3. ZIP zusammenstellen**
->
-> - [ ] `bericht.pdf`
-> - [ ] `post_leistungsnachweis.dbc`
-> - [ ] Dashboard-Datei (`.lvdash.json`)
-> - [ ] `INSTALL.md`
-> - [ ] Ordner `sql/` und `databricks/` (für den Einzelimport, falls der `.dbc`-Import nicht klappt)
-> - [ ] `docs/diagramme/` (Mermaid-Quellen) und `scripts/generate_data.py`
-> - [ ] ZIP sinnvoll benennen, z.B. `Leistungsnachweis_DB_DWH_Erbsland_Liechti.zip`, einmal entpacken und Inhalt prüfen.
->
-> **4. Einreichen**
->
-> - [ ] Klären, ob ein Teammitglied für beide abgibt oder jedes einzeln.
-> - [ ] ZIP auf Moodle hochladen und Upload kontrollieren.

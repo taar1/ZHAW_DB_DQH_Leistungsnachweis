@@ -78,7 +78,7 @@ Jedes Notebook zeigt in der letzten Zelle ein Prüfergebnis.
 | P3 Plausibilität Zustelldatum | Das Zustelldatum liegt nicht vor dem Aufgabedatum. | 7 |
 | P4 Abstimmung Auftragstotal | Der Betrag eines Auftrags entspricht der Summe seiner Sendungen. | 43 |
 
-Die Ergebnisse werden zusätzlich in der Tabelle `post_dwh_silver.dq_protokoll` gespeichert. Pro Lauf kommen vier Zeilen dazu, ältere Läufe bleiben erhalten.
+Die Ergebnisse werden zusätzlich in der Tabelle `post_dwh_silver.dq_protokoll` gespeichert. Pro Lauf kommen sechs Zeilen dazu (die vier Prüfungen und zwei Info-Zeilen zu Ortsnamen und E-Mail-Adressen), ältere Läufe bleiben erhalten.
 
 **`30_gold_sternschema`:** Silver und Faktentabelle enthalten beide 12'134 Sendungen. Die Spalten `ohne_datum`, `ohne_kunde`, `ohne_produkt`, `ohne_kanal` und `ohne_zielland` zählen Sendungen ohne passenden Eintrag in der jeweiligen Dimension und müssen alle 0 sein. Dazu kommen der Umsatz von 153'541.10 CHF und die Pünktlichkeit der Pakete von 93.4 %.
 
@@ -102,6 +102,6 @@ Die Datensätze verwenden voll qualifizierte Namen (`workspace.post_dwh_gold.v_�
 |---|---|
 | `SCHEMA_NOT_FOUND` / `TABLE_OR_VIEW_NOT_FOUND` | Zuerst `01_create_schema` ausführen; prüfen, ob der richtige Katalog gewählt ist. |
 | `PERMISSION_DENIED` beim `CREATE SCHEMA` | Einen Katalog wählen, in dem man Schreibrechte hat (Free Edition: `workspace`). |
-| Insert sehr langsam | Prüfen, ob *Serverless* als Compute gewählt ist. Jede Insert-Zelle enthält 1000 Zeilen. |
+| Insert sehr langsam | Prüfen, ob *Serverless* als Compute gewählt ist. Jede Insert-Zelle enthält 1'000 Zeilen. |
 | `post_dwh_…` nicht gefunden (Dashboard) | Zuerst `databricks/00_etl_alles` ausführen. Bei einem anderen Katalog als `workspace` die SQL der Datensätze anpassen (Kapitel 5). |
 | Neu aufsetzen | Einfach `00_setup_alles` erneut ausführen. `01_create_schema` löscht das Schema `post_oltp` vorher vollständig. |

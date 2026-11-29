@@ -43,6 +43,12 @@ marked.use({
     heading({ tokens, depth, text }) {
       return `<h${depth} id="${slug(text)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
     },
+    // Links auf lokale Dateien (z.B. ../sql/…) würden im PDF zu absoluten Pfaden auf dem
+    // Rechner des Erstellers. Sie werden deshalb nur als Text ausgegeben.
+    link({ href, tokens }) {
+      if (/^(#|https?:|mailto:)/.test(href)) return false;
+      return this.parser.parseInline(tokens);
+    },
   },
 });
 const css = readFileSync(join(here, "bericht.css"), "utf8");
